@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e13">
+  <meta name="description" content="Gilded Velocity — 一件可旋转的 WebGL 数字雕塑：液态金属鹈鹕，乘着切面钻石自行车。Three.js 与自定义 GLSL。">
+  <title>Gilded Velocity — 金属鹈鹕与钻石自行车</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="backdrop-aura" aria-hidden="true"></div>
+    <div class="grain-overlay" aria-hidden="true"></div>
+    <canvas id="stage" aria-label="3D 金属鹈鹕骑着切面钻石自行车的互动雕塑。拖拽旋转，滚轮缩放，轻点雕塑或按 S 触发流动高光。" tabindex="0"></canvas>
+
+    <header class="topbar">
+      <a class="signature" href="./" aria-label="Gilded Velocity 首页">
+        <svg class="signature-star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1c1.7 9 6 13.3 15 15-9 1.7-13.3 6-15 15-1.7-9-6-13.3-15-15C10 14.3 14.3 10 16 1Z"/></svg>
+        <span class="signature-name">Gilded <em>Velocity</em></span>
+        <span class="signature-tag">Digital sculpture</span>
+      </a>
+      <div class="top-meta">
+        <span class="top-meta-chip">Edition of one <i>∞</i></span>
+        <span class="top-meta-sep"></span>
+        <a class="top-link" href="https://threejs.org/" target="_blank" rel="noopener noreferrer">Made with Three.js <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="notes-toggle" id="notesToggle" type="button" aria-expanded="false" aria-controls="notesPanel">
+        <span class="notes-toggle-icon" aria-hidden="true"><i></i><i></i></span><span>创作手记</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="editorial" aria-labelledby="title">
+        <p class="eyebrow"><span class="eyebrow-line"></span>An object of impossible grace</p>
+        <h1 class="title" id="title"><span class="title-line">Gilded</span><span class="title-line title-italic">Velocity.</span></h1>
+        <p class="title-cn">镀光疾行</p>
+        <p class="poem">金属的羽毛。<br>切面的速度。<br><span>一场关于轻与重的白日梦。</span></p>
+        <div class="specimen-note"><span class="specimen-rule"></span><span>Fig. 01 — The pelican, mid-pedal.</span></div>
+      </section>
+
+      <section class="specimen-meta" aria-label="雕塑参数">
+        <div class="meta-item"><span class="meta-key">Medium</span><span class="meta-val">Real-time GLSL</span></div>
+        <div class="meta-item"><span class="meta-key">Edition</span><span class="meta-val">Nº 001 <i>/</i> ∞</span></div>
+        <div class="meta-item"><span class="meta-key">Materials</span><span class="meta-val">Alloy &amp; diamond</span></div>
+      </section>
+
+      <div class="gesture-hint" aria-hidden="true">
+        <svg viewBox="0 0 40 24" width="40" height="24"><path d="M3 12c8-1 14-2 23-5M20 2l7 5-7 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 5c-9-1-17-1-26 1-3 1-5 1-7 2M19 17l-7-5 7-4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>
+        <span>拖拽旋转<i>·</i>滚轮缩放<i>·</i>轻点雕塑</span>
+      </div>
+    </main>
+
+    <aside class="tool-panel" aria-label="材质与视角控制">
+      <p class="panel-kicker">Material study</p>
+      <p class="panel-title" id="finishName">Rose aurora</p>
+      <p class="panel-sub">表面光泽</p>
+      <div class="finish-list" role="group" aria-label="选择金属表面">
+        <button class="finish-btn is-active" type="button" data-finish="aurora" aria-pressed="true" title="Rose aurora — 玫瑰铜与香槟金属"><span class="swatch swatch-aurora" aria-hidden="true"></span><span class="sr-only">Rose aurora — 玫瑰铜与香槟金属</span></button>
+        <button class="finish-btn" type="button" data-finish="arctic" aria-pressed="false" title="Glacier chrome — 冷钛与冰川银"><span class="swatch swatch-arctic" aria-hidden="true"></span><span class="sr-only">Glacier chrome — 冷钛与冰川银</span></button>
+        <button class="finish-btn" type="button" data-finish="solar" aria-pressed="false" title="Liquid solar — 流光黄金"><span class="swatch swatch-solar" aria-hidden="true"></span><span class="sr-only">Liquid solar — 流光黄金</span></button>
+      </div>
+      <span class="panel-divider" aria-hidden="true"></span>
+      <button class="shade-button" id="shadeButton" type="button"><span class="shade-spark" aria-hidden="true">✦</span><span>流光掠影</span><span class="shade-key" aria-hidden="true">S</span></button>
+    </aside>
+
+    <div class="bottom-dock">
+      <div class="view-dock" role="group" aria-label="切换观看角度">
+        <button class="view-btn is-active" type="button" data-view="home" aria-pressed="true"><span class="view-num">01</span><span>主视角</span></button>
+        <button class="view-btn" type="button" data-view="side" aria-pressed="false"><span class="view-num">02</span><span>侧面剪影</span></button>
+        <button class="view-btn" type="button" data-view="detail" aria-pressed="false"><span class="view-num">03</span><span>细节特写</span></button>
+      </div>
+      <button class="turntable-btn" id="turntableButton" type="button" aria-pressed="false"><span class="turntable-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M16.5 7.1A7 7 0 1 0 17 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12.6 6.6 17 7.3l.7-4.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="turntableLabel">自动旋转</span><span class="turntable-key" aria-hidden="true">R</span></button>
+      <button class="save-button" id="saveButton" type="button"><span>保存画面</span><span class="save-arrow" aria-hidden="true">↗</span></button>
+    </div>
+
+    <div class="pieces-labels" aria-hidden="true">
+      <div class="piece piece-a"><span class="piece-ring"></span><span class="piece-line"></span><span class="piece-copy"><strong>01</strong><em>Liquid plumage</em><small>薄层干涉 · 液态合金羽片</small></span></div>
+      <div class="piece piece-b"><span class="piece-ring"></span><span class="piece-line"></span><span class="piece-copy"><strong>02</strong><em>Brilliant-cut frame</em><small>六面切晶 · 色散渲染</small></span></div>
+    </div>
+    <div class="vertical-caption" aria-hidden="true"><span>Light, given form.</span><i></i><span>光的形状</span></div>
+
+    <div class="drawer-scrim" id="drawerScrim" hidden></div>
+    <aside class="notes-panel" id="notesPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="notesHeading">
+      <div class="notes-top"><span class="panel-kicker">Behind the object</span><button class="close-notes" id="closeNotes" type="button" aria-label="关闭创作手记">×</button></div>
+      <h2 id="notesHeading">光的炼金术，<br><em>写进每一道光里。</em></h2>
+      <div class="notes-scroll">
+        <p class="notes-lede">这不是一张渲染图。是一只由数学曲线塑形的鹈鹕，骑在一辆由真实程序化几何构建的钻石自行车上。转动它，看光如何沿着金属的曲面逃逸。</p>
+        <section class="notes-block"><span class="notes-num">01</span><div><h3>形状 · Shape</h3><p>鹈鹕由数十片独立的曲面羽片构成。长喙、喉囊、眼睑与蹼足各有独立造型；翼尖覆在车把的皮革握把上，双脚真正落在曲柄踏板上。</p></div></section>
+        <section class="notes-block"><span class="notes-num">02</span><div><h3>金属 · Alloy</h3><p>液态金属材质完全由自定义 GLSL 驱动。从线性 HDR 摄影棚环境贴图中采样镜面反射，再叠加随视角变化的薄膜干涉色与锐利高光。</p></div></section>
+        <section class="notes-block"><span class="notes-num">03</span><div><h3>晶体 · Crystal</h3><p>车架、辐条与轮圈是切面的钻石。片元着色器以 IOR 2.42 计算折射，把红、绿、蓝通道分别偏折以模拟色散，并用菲涅耳反射叠上冷冽的棚灯。</p></div></section>
+        <div class="notes-palette"><span>Try the finishes</span><p>三套表面并非滤镜：它们会改变金属的底色、薄膜层厚度和钻石的色散强度。</p></div>
+        <div class="notes-tech"><span>Three.js r187</span><span>Custom GLSL</span><span>Procedural geometry</span><span>No external models</span></div>
+      </div>
+    </aside>
+
+    <div class="drawer-scrim export-scrim" id="exportScrim" hidden></div>
+    <section class="export-panel" id="exportPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="exportHeading">
+      <div class="export-head">
+        <div><p class="panel-kicker">A keepsake from the gallery</p><h2 id="exportHeading">带一帧光，<em>回家。</em></h2></div>
+        <button class="close-notes" id="closeExport" type="button" aria-label="关闭画面预览">×</button>
+      </div>
+      <div class="export-image-wrap"><img id="exportImage" alt="当前视角与材质的雕塑画面预览" draggable="false"></div>
+      <p class="export-hint" id="exportHint">这张画面记录了此刻的视角、姿态与材质。若下载被浏览器拦截，也可以<strong>右键图片，选择「图片另存为」</strong>。</p>
+      <div class="export-actions">
+        <button class="export-primary" id="exportDownload" type="button"><span>下载 PNG</span><span aria-hidden="true">↓</span></button>
+        <span class="export-meta">1920 × 1080 <i>·</i> <span id="exportFinish">Rose aurora</span></span>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span class="status-dot"><i aria-hidden="true"></i><span id="sceneStatus" role="status">正在为光塑形…</span></span>
+      <span class="footer-center">A study in <em>shine</em> &amp; momentum.</span>
+      <span class="footer-right">Three.js <i>×</i> custom GLSL <span class="footer-star" aria-hidden="true">✦</span></span>
+      <button class="save-button save-mobile" id="saveButtonMobile" type="button">保存画面 <span aria-hidden="true">↗</span></button>
+    </footer>
+
+    <div class="loader" id="loader" role="status" aria-label="雕塑加载中">
+      <div class="loader-inner"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M20 2c2 11 7 16 18 18-11 2-16 7-18 18-2-11-7-16-18-18C13 18 18 13 20 2Z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg><p>Polishing the light</p><span>正在擦拭光线，请稍候</span></div>
+    </div>
+    <div class="error-panel" id="errorPanel" role="alert"><p class="panel-kicker">The light needs a window</p><h2>这里需要一点 WebGL。</h2><p id="errorMessage"></p><p class="error-hint">试试在浏览器设置中启用硬件加速，或使用带 WebGL 2 的最新版 Chrome、Edge 或 Firefox。</p><button type="button" class="retry-button" onclick="location.reload()">重新载入</button></div>
+    <a class="sr-only" id="exportLink" href="#" download aria-hidden="true" tabindex="-1">导出当前雕塑画面</a>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
